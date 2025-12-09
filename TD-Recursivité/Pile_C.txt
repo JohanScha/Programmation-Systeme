@@ -1,0 +1,77 @@
+Pile_C 
+
+Sans modification du programme, le crash arrive vers compteur environ 174 500 et la distance vaut environ 2 094 000.
+En convertissant, ça fait environ 8 Mo de pile utilisée avant le débordement.
+
+Dans la version de base, le programme crash vers compteur environ 174 500.
+Juste avant le crash, la distance est d’environ 7.99 Mo.
+Cela signifie que la pile a grossi d’environ 8 Mo grâce aux appels récursifs, jusqu’à dépasser la limite, provoquant un débordement (stack overflow).
+
+1.Version de base (aucune var en plus, pas d’arguments)
+Crash vers : compteur ≈ 174 500
+Distance ≈ 7.99 Mo
+
+2.Avec seulement des variables locales en plus (a,b,c,d,e,x,y,z)
+Crash vers : compteur ≈ 174 454
+Distance ≈ 7.98 Mo
+→ Presque pareil que la version de base → le compilateur a sûrement optimisé ces variables (elles sont peu ou pas utilisées).
+
+3.Avec variables locales + 3 arguments (u, v, w)
+Crash vers : compteur ≈ 130 900
+Distance ≈ 7.98–7.99 Mo
+→ Le compteur max diminue clairement → chaque appel prend plus de place sur la pile.
+
+
+Manipulation 1 – Influence des variables locales et des arguments
+
+Avec le programme de base, le crash arrive vers compteur ≈ 174 500 et la distance affichée est d’environ 7.99 Mo.
+
+Quand j’ajoute seulement des variables locales dans la fonction (int a, b, c, d, e; double x, y, z;), le programme plante toujours vers compteur ≈ 174 450 et la distance reste autour de 7.98–7.99 Mo. On voit très peu de différence, probablement parce que le compilateur optimise ces variables (elles ne sont pas vraiment utilisées).
+
+Quand j’ajoute en plus des arguments à la fonction (int u, v, w), le crash arrive plus tôt : le compteur maximal descend à environ 130 900, alors que la distance est toujours proche de 8 Mo.
+
+Cela montre que chaque appel de fonction prend plus de place sur la pile quand il y a plus d’arguments et de variables. Comme la taille totale de la pile ne change pas, on peut faire moins d’appels récursifs avant d’obtenir un débordement de pile (stack overflow).
+
+
+Manipulation 2 – Effet des options d’optimisation (-O2, -O3)
+
+J’ai compilé le programme avec différents niveaux d’optimisation :
+
+gcc stack_crash.c -o stack_O0        # sans optimisation
+gcc -O2 stack_crash.c -o stack_O2    # optimisation -O2
+gcc -O3 stack_crash.c -o stack_O3    # optimisation -O3
+
+Sans optimisation (stack_O0), le programme plante vers
+compteur ≈ 174 550 avec une distance d’environ 7.99 Mo, puis on obtient un segmentation fault. La pile grossit à chaque appel récursif jusqu’à atteindre la limite.
+
+Avec -O2 (stack_O2), le programme ne se termine plus : le compteur continue à monter (plus de quatre millions) et la distance affichée est ≈ 0.000 Mo.
+
+Avec -O3 (stack_O3), on observe le même comportement : le compteur augmente en continu, la distance reste à ≈ 0.000 Mo et il n’y a plus de crash (j’ai dû arrêter le programme avec Ctrl + C).
+
+Cela montre que, avec -O2 et -O3, le compilateur optimise la récursion terminale : il remplace les appels récursifs par une boucle interne et réutilise le même cadre de pile. La pile ne grossit donc plus, la distance devient nulle, et il n’y a plus de débordement de pile.
+
+Manipulation 3 : 
+Le programme s’exécutait trop vite et plantait avant que je puisse lancer les commandes ps et pmap.
+Pour régler ce problème, j’ai ajouté un usleep(50000) dans la fonction récursive afin de ralentir l’exécution : chaque appel attend 50 ms avant de continuer.
+
+Grâce à cette pause, j’ai pu :
+
+* Lancer le programme (./stack_slow)
+* Récupérer son PID avec ps -a | grep stack_slow
+* Utiliser pmap <pid> pendant qu’il tournait
+
+Dans la sortie de pmap, la ligne [stack] indiquait une pile d’environ 132K au moment où j’ai fait la mesure.
+Cette valeur est logique : le programme n’avait effectué que quelques appels récursifs (à cause du ralentissement), donc la pile n’était pas encore pleine.
+
+En comparaison, dans la manipulation 1, juste avant le crash, le programme estimait la pile utilisée à environ 7.99 Mo, ce qui correspond à la taille maximale autorisée avant le débordement.
+
+La manipulation 3 confirme donc que :
+
+La pile augmente réellement pendant la récursion, appel après appel
+
+pmap permet d'observer la taille réelle du segment stack
+
+Le ralentissement avec usleep est nécessaire pour pouvoir effectuer la mesure avant le crash
+
+
+

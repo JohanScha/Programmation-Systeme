@@ -1,0 +1,8 @@
+1) Qui a créé grep, quand, et pourquoi ce nom ?
+Ken Thompson, vers 1973.
+Nom = g/re/p (commande de ed) → Global Regular Expression Print.
+
+2) Comment chercher plusieurs motifs simultanément avec grep ?
+grep -E "mot1|mot2|mot3"
+ou
+grep -e mot1 -e mot2

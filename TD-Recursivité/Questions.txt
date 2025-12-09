@@ -1,0 +1,70 @@
+1.  Qu’est-ce que la récursion ? 
+   La récursion, c’est quand une fonction  s’appelle elle-même  pour résoudre un problème, en le découpant en sous-problèmes plus petits, jusqu’à arriver à un cas simple (cas de base).
+
+2.  Qu’est-ce que la récursion terminale ? 
+   Une récursion est  terminale  (tail-recursion) quand  le dernier calcul de la fonction  est l’appel récursif.
+   Après cet appel, la fonction ne fait plus rien.
+   Exemple :
+
+   ```c
+   int f(int n, int acc) {
+       if (n == 0) return acc;
+       return f(n-1, acc + n); // dernier truc = l’appel récursif
+   }
+   ```
+
+3.  À quoi sert la récursion ? 
+   Elle sert à écrire plus simplement des algos qui se définissent eux-mêmes de façon récursive, par exemple :
+
+   * calcul de la factorielle,
+   * parcours d’un arbre, d’un dossier avec des sous-dossiers,
+   * certains tris (quicksort, mergesort).
+
+4.  Est-ce que tous les langages de programmation permettent la récursion ? 
+   Non, pas tous. Les langages modernes en général oui, mais certains langages plus anciens ou très simples ne la supportent pas.
+
+5.  Exemple de langage qui n’a pas de récursion 
+   Par exemple,  Fortran 66  (ancienne version de Fortran) ne permettait pas la récursion : une fonction ne pouvait pas s’appeler elle-même.
+
+6.  Peut-on transformer un programme itératif en programme récursif ? 
+   Oui.
+   Une boucle (`for`, `while`) peut généralement se réécrire en fonction récursive.
+   On remplace la boucle par :
+
+   * un cas de base (condition d’arrêt),
+   * un appel récursif qui représente “l’itération suivante”.
+
+7.  Peut-on faire l’inverse (récursif → itératif) ? 
+   Oui aussi.
+   On peut réécrire une fonction récursive avec :
+
+   * une ou plusieurs boucles,
+   * éventuellement une pile ou une structure de données pour simuler les appels récursifs.
+
+8.  La récursion ralentit-elle un programme ? 
+   Souvent oui, un peu :
+
+   * chaque appel récursif = un  appel de fonction  en plus,
+   * cela a un coût (sauver/restaurer les variables sur la pile).
+     Mais pour certains problèmes, le code récursif est plus clair, donc on l’accepte.
+     Si la récursion est terminale, le compilateur peut parfois l’optimiser et la rendre aussi rapide qu’une boucle.
+
+9.  A-t-elle un impact sur la mémoire ? 
+   Oui.
+   À chaque appel récursif, on ajoute une  nouvelle “couche” sur la pile  (un contexte d’appel).
+   Si la profondeur de récursion est très grande ou si la récursion ne s’arrête pas, on peut provoquer un  dépassement de pile  (“stack overflow”).
+
+10.  Comment la récursivité est-elle gérée par le compilateur ? 
+    Le compilateur traduit les appels récursifs comme des appels de fonction normaux :
+
+    * à chaque appel, il crée un  nouveau cadre de pile  (avec les paramètres, variables locales, adresse de retour),
+    * quand l’appel finit, ce cadre est retiré de la pile et on revient à l’appel précédent.
+      Pour la récursion terminale, il peut parfois optimiser et réutiliser le même cadre (comme une boucle).
+
+11.  Si une fonction se rappelle elle-même, que deviennent les variables de la première fonction ? 
+    Chaque appel a  ses propres variables locales .
+    Quand la fonction s’appelle elle-même :
+
+    * les variables de l’appel précédent restent  stockées sur la pile ,
+    * elles sont “en pause” le temps que l’appel récursif s’exécute,
+    * quand l’appel récursif se termine, on revient à l’appel précédent et on retrouve ses variables comme elles étaient.

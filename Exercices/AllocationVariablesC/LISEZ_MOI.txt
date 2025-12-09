@@ -1,0 +1,38 @@
+**** AllocationVariablesC ****
+
+Considérez le programme var.c donné. Ce programme fait (ou ne fait pas suivant les
+commentaires placés) des déclarations:
+  - de variables globales en mémoire rémanente (zone habituellement dite "zone statique"),
+  - de variables locales sur la pile (i.e. "stack"),
+ainsi qu'une instruction d'allocation dynamique dans le tas (i.e. "heap").
+
+Décommentez tour à tour les différentes lignes et retrouvez l'implantation des segments 
+en mémoire ainsi que leurs tailles en utilisant la commande "pmap".
+
+Autre commande utile: ps -a (pour connaitre le numéro du processus correspondant).
+
+
+Quand tout est commenté (aucune grosse variable)
+Le programme utilise très peu de mémoire.
+
+La pile (stack) est petite
+
+Le tas (heap) est petit
+
+Rien de spécial ne s’ajoute
+
+Quand je décommente la variable globale (double tg[...])
+Le programme prend environ 8 Mo de plus.
+Cette mémoire est ajoutée dans la zone statique (mémoire des variables globales).
+→ La pile et le tas ne changent presque pas.
+
+Quand je décommente la variable locale (double tl[...])
+C’est la pile (stack) qui augmente d’environ 8 Mo.
+→ Normal : une variable locale est stockée dans la pile.
+La zone statique et le tas ne changent pas.
+
+Quand j’utilise malloc
+
+Avant malloc → le tas est petit
+
+Après malloc → le tas (heap) augmente d’environ 8 Mo
